@@ -9,8 +9,8 @@ Penjelasan alur bisnis dan alasan di balik setiap aturan ada di **Panduan PDF**,
 ## 1. Yang kamu terima
 
 - Source code aplikasi lengkap.
-- Data demo: 12 barang, 5 kategori, 5 supplier, riwayat stok dan order seminggu terakhir.
-- Tiga akun demo (Admin, Manajemen, Staf).
+- Data demo: 12 barang, 5 kategori, 2 order yang sedang berjalan, serta riwayat stok dan order seminggu terakhir.
+- Dua akun demo (Admin dan Manajemen).
 - Panduan PDF di dalam aplikasi (menu **Unduh Panduan**).
 - Dokumen ini.
 
@@ -55,9 +55,8 @@ Buka **http://localhost:8000** di browser.
 
 | Peran | Email | Kata sandi | Bisa apa |
 |---|---|---|---|
-| Admin | `admin@inventory.com` | `password` | Mengelola semua: barang, order, stok, koreksi, akun |
+| Admin | `admin@inventory.com` | `password` | Mengelola semua: barang, kategori, stok masuk/keluar, order, konfirmasi barang datang, akun |
 | Manajemen | `manajemen@inventory.com` | `password` | Hanya memantau (read-only), halaman update otomatis |
-| Staf | `staf@inventory.com` | `password` | Ambil stok, konfirmasi barang datang |
 
 Di halaman login ada tombol **Masuk sebagai** yang mengisi email dan kata sandi otomatis. Tombol ini hanya muncul saat aplikasi berjalan di laptop sendiri (`APP_ENV=local`).
 
@@ -77,7 +76,7 @@ Biarkan terminal tetap terbuka selama aplikasi dipakai. Tutup dengan `Ctrl + C`.
 
 ## 6. Sebelum presentasi (penting)
 
-**Segarkan data demo di hari presentasi.** Grafik dan perkiraan di dashboard memakai data 7–30 hari terakhir. Kalau data demo diisi seminggu sebelumnya, grafiknya akan terlihat kosong.
+**Segarkan data demo di hari presentasi.** Grafik di dashboard memakai data 7 hari terakhir. Kalau data demo diisi seminggu sebelumnya, grafiknya akan terlihat kosong.
 
 ```bash
 php artisan migrate:fresh --seed
@@ -88,11 +87,13 @@ php artisan migrate:fresh --seed
 **Urutan demo yang disarankan:**
 
 1. Login sebagai **Manajemen** di HP, buka Dashboard (label **Live** di pojok).
-2. Login sebagai **Staf** di laptop, ambil stok sebuah barang di menu Stok Keluar.
+2. Login sebagai **Admin** di laptop, ambil stok sebuah barang di menu Stok Keluar.
 3. Tunjukkan dashboard Manajemen di HP berubah sendiri dalam beberapa detik.
-4. Login sebagai **Admin**, buat order dari menu Harus Diorder (jumlah terisi otomatis dari perkiraan pemakaian).
-5. Sebagai **Staf**, konfirmasi barang datang dengan foto.
-6. Tunjukkan **Riwayat Stok**, **Riwayat Order** (dengan foto bukti), dan **Unduh Panduan**.
+4. Sebagai **Admin**, buat order dari menu Harus Diorder (isi harga satuan, total terhitung otomatis).
+5. Di menu Sedang Diorder, konfirmasi barang datang dengan foto. Stok bertambah otomatis.
+6. Tunjukkan **Riwayat Order** (total harga dan foto bukti), lalu **Unduh Panduan**.
+
+Skenario yang sama juga ada di halaman terakhir Panduan PDF.
 
 ---
 
@@ -141,5 +142,4 @@ Catatan:
 ## 9. Mengganti nama atau tampilan
 
 - **Nama aplikasi:** ubah `APP_NAME` di file `.env` (muncul di halaman login, sidebar, dan judul tab), lalu jalankan `php artisan config:clear`.
-- **Mengganti kata sandi:** setiap pengguna bisa mengganti kata sandinya sendiri lewat ikon kunci di bagian bawah sidebar.
-- **Menambah akun:** login sebagai Admin, buka menu **Kelola Akun**.
+- **Menambah akun atau mengganti kata sandi:** login sebagai Admin, buka menu **Kelola Akun**.

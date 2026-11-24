@@ -8,12 +8,11 @@
                 $demoAccounts = [
                     'Admin' => 'admin@inventory.com',
                     'Manajemen' => 'manajemen@inventory.com',
-                    'Staf' => 'staf@inventory.com',
                 ];
             @endphp
             <div class="mb-5">
                 <p class="mb-2 text-xs font-medium text-slate-500">Masuk sebagai</p>
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     @foreach ($demoAccounts as $demoLabel => $demoEmail)
                         <button
                             type="button"

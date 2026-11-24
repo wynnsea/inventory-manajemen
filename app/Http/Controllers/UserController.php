@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
-use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +17,7 @@ class UserController extends Controller
     public function index(): View
     {
         return view('users.index', [
-            'users' => User::withCount('activityLogs')->orderBy('role')->orderBy('name')->get(),
+            'users' => User::orderBy('role')->orderBy('name')->get(),
         ]);
     }
 
@@ -30,13 +29,6 @@ class UserController extends Controller
         $validated = $request->safe()->only(['name', 'email', 'password', 'role']);
 
         $newUser = User::create($validated);
-
-        ActivityLog::create([
-            'user_id' => $request->user()->id,
-            'item_name' => "Akun: {$newUser->name}",
-            'action' => ActivityLog::ACTION_CREATE_USER,
-            'description' => "Membuat akun pengguna baru \"{$newUser->name}\" ({$newUser->email}) dengan role {$newUser->role}.",
-        ]);
 
         return redirect()
             ->route('users.index')
@@ -65,13 +57,6 @@ class UserController extends Controller
 
         $user->update($data);
 
-        ActivityLog::create([
-            'user_id' => $request->user()->id,
-            'item_name' => "Akun: {$user->name}",
-            'action' => ActivityLog::ACTION_UPDATE_USER,
-            'description' => "Memperbarui akun pengguna \"{$user->name}\" ({$user->email}, role: {$user->role}).",
-        ]);
-
         return redirect()
             ->route('users.index')
             ->with('status', "Akun \"{$user->name}\" berhasil diperbarui.");
@@ -91,13 +76,6 @@ class UserController extends Controller
         $userName = $user->name;
         $userEmail = $user->email;
         $user->delete();
-
-        ActivityLog::create([
-            'user_id' => $request->user()->id,
-            'item_name' => "Akun: {$userName}",
-            'action' => ActivityLog::ACTION_DELETE_USER,
-            'description' => "Menghapus akun pengguna \"{$userName}\" ({$userEmail}).",
-        ]);
 
         return redirect()
             ->route('users.index')

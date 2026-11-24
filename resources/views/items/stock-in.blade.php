@@ -137,17 +137,6 @@
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <x-input-label for="stock_in_unit_price" value="Harga Beli (Rp, opsional)" />
-                            <x-text-input id="stock_in_unit_price" name="unit_price" type="number" min="0" step="1" class="mt-1 block w-full" placeholder="Contoh: 285000" />
-                        </div>
-                        <div>
-                            <x-input-label for="stock_in_expires_at" value="Kedaluwarsa (opsional)" />
-                            <x-text-input id="stock_in_expires_at" name="expires_at" type="date" min="{{ today()->toDateString() }}" class="mt-1 block w-full" />
-                        </div>
-                    </div>
-
                     <div>
                         <x-input-label for="stock_in_note" value="Keterangan (Opsional)" />
                         <x-text-input

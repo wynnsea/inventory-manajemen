@@ -3,7 +3,6 @@
         x-data="{
             categoryFilter: @js((string) request('category', 'all')),
             takeStockModalOpen: false,
-            takingReason: 'usage',
             takingItem: {
                 name: '',
                 unit: '',
@@ -14,7 +13,6 @@
             },
             openTakeStockModal(item) {
                 this.takingItem = { ...item, quantity: 1, note: '' };
-                this.takingReason = 'usage';
                 this.takeStockModalOpen = true;
             },
             matchesItem(name, categoryId) {
@@ -56,9 +54,6 @@
                                 <td class="block md:table-cell md:px-4 md:py-3 align-middle whitespace-nowrap">
                                     <span class="font-medium text-slate-900">{{ $item->ready_stock }}</span>
                                     <span class="text-xs text-slate-500">{{ $item->unit }}</span>
-                                    @if ($item->daysUntilEmpty() !== null)
-                                        <div class="text-xs {{ $item->daysUntilEmpty() <= 7 ? 'text-amber-700' : 'text-slate-400' }}">{{ $item->forecastLabel() }}</div>
-                                    @endif
                                 </td>
 
                                 <td class="block md:table-cell md:px-4 md:py-3 align-middle whitespace-nowrap">
@@ -142,60 +137,13 @@
                     </div>
 
                     <div>
-                        <x-input-label value="Jenis Pengeluaran Stok" />
-                        <div class="mt-1.5 grid grid-cols-2 gap-2">
-                            <label
-                                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition"
-                                :class="takingReason === 'usage' ? 'border-blue-500 bg-blue-50/70 text-blue-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
-                            >
-                                <input type="radio" name="reason" value="usage" x-model="takingReason" class="sr-only">
-                                <span>Pemakaian Outlet</span>
-                            </label>
-                            <label
-                                class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition"
-                                :class="takingReason === 'waste' ? 'border-rose-500 bg-rose-50/70 text-rose-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
-                            >
-                                <input type="radio" name="reason" value="waste" x-model="takingReason" class="sr-only">
-                                <span>Rusak / Kedaluwarsa</span>
-                            </label>
-                        </div>
-                        <p x-show="takingReason === 'waste'" class="mt-1 text-[11px] text-rose-600">
-                            Stok rusak/kedaluwarsa tidak dihitung sebagai pemakaian harian agar saran order tetap akurat.
-                        </p>
-                    </div>
-
-                    <div>
-                        <x-input-label for="take_note" value="Tujuan Outlet / Keterangan (Opsional)" />
-                        <div class="mt-1.5 flex flex-wrap gap-1.5" x-show="takingReason === 'usage'">
-                            @foreach (\App\Models\StockMovement::OUTLET_PRESETS as $preset)
-                                <button
-                                    type="button"
-                                    @click="takingItem.note = @js($preset)"
-                                    class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer"
-                                    :class="takingItem.note === @js($preset) ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
-                                >
-                                    {{ $preset }}
-                                </button>
-                            @endforeach
-                        </div>
-                        <div class="mt-1.5 flex flex-wrap gap-1.5" x-show="takingReason === 'waste'">
-                            @foreach (\App\Models\StockMovement::WASTE_PRESETS as $wastePreset)
-                                <button
-                                    type="button"
-                                    @click="takingItem.note = @js($wastePreset)"
-                                    class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer"
-                                    :class="takingItem.note === @js($wastePreset) ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50/60 text-rose-700 border-rose-200 hover:bg-rose-100'"
-                                >
-                                    {{ $wastePreset }}
-                                </button>
-                            @endforeach
-                        </div>
+                        <x-input-label for="take_note" value="Keterangan (Opsional)" />
                         <x-text-input
                             id="take_note"
                             name="note"
                             type="text"
                             maxlength="100"
-                            class="mt-2 block w-full"
+                            class="mt-1 block w-full"
                             placeholder="Contoh: dipakai Coffee Bar Lobby"
                             x-model="takingItem.note"
                         />

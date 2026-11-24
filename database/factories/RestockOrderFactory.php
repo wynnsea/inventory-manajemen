@@ -23,7 +23,6 @@ class RestockOrderFactory extends Factory
             'qty_ordered' => fake()->numberBetween(10, 50),
             'unit_price' => fake()->numberBetween(10, 300) * 1000,
             'order_date' => now()->toDateString(),
-            'expected_date' => now()->addDays(3)->toDateString(),
             'status' => RestockOrder::STATUS_ORDERED,
         ];
     }

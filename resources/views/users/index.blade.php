@@ -59,7 +59,6 @@
                             <th scope="col" class="px-4 py-2.5">Nama Pengguna</th>
                             <th scope="col" class="px-4 py-3.5">Email Login</th>
                             <th scope="col" class="px-4 py-3.5">Role Akses</th>
-                            <th scope="col" class="px-4 py-3.5">Total Track Record</th>
                             <th scope="col" class="px-4 py-2.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -98,26 +97,12 @@
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             Admin
                                         </span>
-                                    @elseif ($u->isStaff())
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-slate-1000"></span>
-                                            Staf
-                                        </span>
                                     @else
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
                                             <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                                             Manajemen
                                         </span>
                                     @endif
-                                </td>
-
-                                <td class="block md:table-cell md:px-4 md:py-3 align-middle whitespace-nowrap">
-                                    <a
-                                        href="{{ route('activity-logs.index', ['user' => $u->id]) }}"
-                                        class="text-xs font-medium text-blue-600 hover:text-blue-700"
-                                    >
-                                        {{ $u->activity_logs_count }} aktivitas tercatat &rarr;
-                                    </a>
                                 </td>
 
                                 <td class="block md:table-cell md:px-4 md:py-3 pt-2 md:pt-4 border-t border-slate-100 md:border-0 align-middle text-right whitespace-nowrap">
@@ -205,7 +190,6 @@
                             >
                                 <option value="admin">Admin (Full Editor)</option>
                                 <option value="management">Manajemen (Read-Only)</option>
-                                <option value="staff">Staf (Ambil Stok)</option>
                             </select>
                         </div>
                         <div>
@@ -268,7 +252,6 @@
                             >
                                 <option value="admin">Admin (Full Editor)</option>
                                 <option value="management">Manajemen (Read-Only)</option>
-                                <option value="staff">Staf (Ambil Stok)</option>
                             </select>
                         </div>
                         <div>

@@ -2,9 +2,9 @@
 
 namespace App\View\Composers;
 
-use App\Models\ActivityLog;
 use App\Models\Item;
 use App\Models\RestockOrder;
+use App\Models\StockMovement;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -24,14 +24,14 @@ class NavigationComposer
     }
 
     /**
-     * Resolve the latest change timestamp across items, restock orders and activity logs.
+     * Resolve the latest change across items, orders and stock movements.
      */
     public static function latestChangeAt(): ?CarbonInterface
     {
         $latestTimestamp = collect([
             Item::max('updated_at'),
             RestockOrder::max('updated_at'),
-            ActivityLog::max('created_at'),
+            StockMovement::max('created_at'),
         ])->filter()->max();
 
         return $latestTimestamp ? Carbon::parse($latestTimestamp) : null;

@@ -2,7 +2,6 @@
     /** @var \App\Models\User|null $user */
     $user = auth()->user();
     $isAdmin = $user?->isAdmin() ?? false;
-    $isStaff = $user?->isStaff() ?? false;
     $isManagement = $user?->isManagement() ?? false;
     $userInitials = $user
         ? collect(explode(' ', $user->name))
@@ -29,8 +28,6 @@
         <div
             x-data="{
                 sidebarOpen: false,
-                stockMenuOpen: true,
-                orderMenuOpen: true,
                 search: '',
                 liveRefresh: @js($isManagement),
                 lastUpdatedKey: @js($lastUpdatedAt?->toIso8601String()),
@@ -102,75 +99,38 @@
 
                 <!-- Navigation Links -->
                 <nav class="flex-1 overflow-y-auto px-3.5 py-2 space-y-4">
-                    @unless ($isStaff)
-                        <div class="space-y-1">
-                            <x-sidebar-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" icon="grid">Dashboard</x-sidebar-link>
-                            <x-sidebar-link :href="route('items.index')" :active="request()->routeIs('items.index')" icon="box">Data Barang</x-sidebar-link>
-                            @if ($isAdmin)
-                                <x-sidebar-link :href="route('categories.index')" :active="request()->routeIs('categories.*')" icon="tag">Kategori</x-sidebar-link>
-                                <x-sidebar-link :href="route('suppliers.index')" :active="request()->routeIs('suppliers.*')" icon="building">Supplier</x-sidebar-link>
-                            @endif
-                        </div>
-                    @endunless
-
-                    <!-- Collapsible Stok Group ("Prescriptions" Tree Style) -->
-                    <div class="pt-2 border-t border-slate-200/70">
-                        <button
-                            type="button"
-                            @click="stockMenuOpen = !stockMenuOpen"
-                            class="w-full flex items-center justify-between px-3.5 py-2 rounded-full text-[13px] font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer"
-                        >
-                            <span class="flex items-center gap-3">
-                                <x-icon name="cube" class="w-4 h-4 text-slate-400" />
-                                <span>Stok</span>
-                            </span>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150" ::class="stockMenuOpen ? 'rotate-180' : ''" />
-                        </button>
-
-                        <div x-show="stockMenuOpen" class="mt-1 ml-5 pl-3 border-l border-slate-200/90 space-y-1">
-                            @if ($isAdmin)
-                                <x-sidebar-link :href="route('items.stock-in')" :active="request()->routeIs('items.stock-in')" icon="stock-in">Stok Masuk</x-sidebar-link>
-                            @endif
-                            @if ($isAdmin || $isStaff)
-                                <x-sidebar-link :href="route('items.stock-out')" :active="request()->routeIs('items.stock-out')" icon="stock-out">Stok Keluar</x-sidebar-link>
-                            @endif
-                            @if ($isAdmin)
-                                <x-sidebar-link :href="route('stock-opname.index')" :active="request()->routeIs('stock-opname.*')" icon="check-circle">Stok Opname</x-sidebar-link>
-                            @endif
-                            <x-sidebar-link :href="route('stock-movements.index')" :active="request()->routeIs('stock-movements.*')" icon="clock">Riwayat Stok</x-sidebar-link>
-                        </div>
+                    <div class="space-y-1">
+                        <x-sidebar-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" icon="grid">Dashboard</x-sidebar-link>
+                        <x-sidebar-link :href="route('items.index')" :active="request()->routeIs('items.index')" icon="box">Data Barang</x-sidebar-link>
+                        @if ($isAdmin)
+                            <x-sidebar-link :href="route('categories.index')" :active="request()->routeIs('categories.*')" icon="tag">Kategori</x-sidebar-link>
+                        @endif
                     </div>
 
-                    <!-- Collapsible Order Group ("Prescriptions" Tree Style) -->
-                    <div class="pt-2 border-t border-slate-200/70">
-                        <button
-                            type="button"
-                            @click="orderMenuOpen = !orderMenuOpen"
-                            class="w-full flex items-center justify-between px-3.5 py-2 rounded-full text-[13px] font-semibold text-slate-700 hover:text-slate-900 transition cursor-pointer"
-                        >
-                            <span class="flex items-center gap-3">
-                                <x-icon name="bag" class="w-4 h-4 text-slate-400" />
-                                <span>Order</span>
-                            </span>
-                            <x-icon name="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-150" ::class="orderMenuOpen ? 'rotate-180' : ''" />
-                        </button>
+                    @if ($isAdmin)
+                        <div class="pt-2 border-t border-slate-200/70">
+                            <p class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Stok</p>
+                            <div class="space-y-1">
+                                <x-sidebar-link :href="route('items.stock-in')" :active="request()->routeIs('items.stock-in')" icon="stock-in">Stok Masuk</x-sidebar-link>
+                                <x-sidebar-link :href="route('items.stock-out')" :active="request()->routeIs('items.stock-out')" icon="stock-out">Stok Keluar</x-sidebar-link>
+                            </div>
+                        </div>
+                    @endif
 
-                        <div x-show="orderMenuOpen" class="mt-1 ml-5 pl-3 border-l border-slate-200/90 space-y-1">
+                    <div class="pt-2 border-t border-slate-200/70">
+                        <p class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Order</p>
+                        <div class="space-y-1">
                             @if ($isAdmin)
                                 <x-sidebar-link :href="route('orders.needs-order')" :active="request()->routeIs('orders.needs-order')" icon="cart" :count="$needsOrderCount">Harus Diorder</x-sidebar-link>
                             @endif
                             <x-sidebar-link :href="route('orders.active')" :active="request()->routeIs('orders.active')" icon="truck" :count="$activeOrdersCount">Sedang Diorder</x-sidebar-link>
-                            @unless ($isStaff)
-                                <x-sidebar-link :href="route('orders.out-of-stock')" :active="request()->routeIs('orders.out-of-stock')" icon="warning">Stok Habis</x-sidebar-link>
-                                <x-sidebar-link :href="route('orders.history')" :active="request()->routeIs('orders.history')" icon="bag">Riwayat Order</x-sidebar-link>
-                            @endunless
+                            <x-sidebar-link :href="route('orders.out-of-stock')" :active="request()->routeIs('orders.out-of-stock')" icon="warning">Stok Habis</x-sidebar-link>
+                            <x-sidebar-link :href="route('orders.history')" :active="request()->routeIs('orders.history')" icon="bag">Riwayat Order</x-sidebar-link>
                         </div>
                     </div>
 
-                    <!-- Admin & Guide Links -->
                     <div class="pt-2 border-t border-slate-200/70 space-y-1">
                         @if ($isAdmin)
-                            <x-sidebar-link :href="route('activity-logs.index')" :active="request()->routeIs('activity-logs.*')" icon="chart">Track Record</x-sidebar-link>
                             <x-sidebar-link :href="route('users.index')" :active="request()->routeIs('users.*')" icon="users">Kelola Akun</x-sidebar-link>
                         @endif
 
@@ -198,20 +158,11 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-xs font-semibold text-slate-900 truncate">{{ $user->name }}</p>
-                                    <p class="text-[11px] text-slate-500 truncate">{{ $isAdmin ? 'Admin' : ($isStaff ? 'Staf' : 'Mode Pantau (Read-Only)') }}</p>
+                                    <p class="text-[11px] text-slate-500 truncate">{{ $isAdmin ? 'Admin' : 'Mode Pantau (Read-Only)' }}</p>
                                 </div>
                             </div>
 
                             <div class="flex items-center gap-0.5 shrink-0">
-                                <a
-                                    href="{{ route('account.password.edit') }}"
-                                    class="p-1.5 rounded-full text-slate-400 hover:text-slate-800 hover:bg-white transition {{ request()->routeIs('account.password.*') ? 'bg-white text-slate-800 shadow-2xs' : '' }}"
-                                    title="Ganti kata sandi"
-                                    aria-label="Ganti kata sandi"
-                                >
-                                    <x-icon name="key" class="w-4 h-4" />
-                                </a>
-
                                 <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                                     @csrf
                                     <button

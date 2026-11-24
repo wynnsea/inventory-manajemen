@@ -23,11 +23,9 @@ class StoreRestockOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'item_id' => ['sometimes', 'required', 'exists:items,id'],
             'qty_ordered' => ['required', 'integer', 'min:1'],
             'unit_price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'order_date' => ['required', 'date'],
-            'expected_date' => ['nullable', 'date', 'after_or_equal:order_date'],
         ];
     }
 
@@ -43,7 +41,6 @@ class StoreRestockOrderRequest extends FormRequest
             'unit_price.integer' => 'Harga satuan harus angka rupiah tanpa koma.',
             'unit_price.min' => 'Harga satuan tidak boleh negatif.',
             'unit_price.max' => 'Harga satuan terlalu besar.',
-            'expected_date.after_or_equal' => 'Perkiraan datang tidak boleh sebelum tanggal order.',
         ];
     }
 }

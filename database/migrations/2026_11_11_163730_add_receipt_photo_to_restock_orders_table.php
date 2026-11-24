@@ -9,12 +9,12 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * Items are archived instead of deleted so orders, movements and photos keep their history.
+     * Every confirmed arrival keeps a photo as proof that the goods came in.
      */
     public function up(): void
     {
-        Schema::table('items', function (Blueprint $table) {
-            $table->timestamp('archived_at')->nullable()->after('needs_manual_order')->index();
+        Schema::table('restock_orders', function (Blueprint $table) {
+            $table->string('receipt_photo_path')->nullable()->after('received_at');
         });
     }
 
@@ -23,8 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('items', function (Blueprint $table) {
-            $table->dropColumn('archived_at');
+        Schema::table('restock_orders', function (Blueprint $table) {
+            $table->dropColumn('receipt_photo_path');
         });
     }
 };

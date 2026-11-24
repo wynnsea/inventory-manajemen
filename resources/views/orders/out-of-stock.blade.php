@@ -10,24 +10,9 @@
         x-data="{
             categoryFilter: @js((string) request('category', 'all')),
             orderModalOpen: false,
-            orderingItem: {
-                id: null,
-                name: '',
-                unit: '',
-                ready_stock: 0,
-                min_stock: 5,
-                qty_ordered: 10,
-                order_date: @js($todayDate),
-                actionUrl: ''
-            },
+            orderingItem: { id: null, name: '', unit: '', ready_stock: 0, min_stock: 5, qty_ordered: 10, unit_price: '', order_date: @js($todayDate), actionUrl: '' },
             openOrderModal(item) {
-                const suggestedQty = item.suggested_qty ?? Math.max(1, (item.min_stock * 2) - item.ready_stock);
-                this.orderingItem = {
-                    ...item,
-                    qty_ordered: suggestedQty,
-                    order_date: @js($todayDate),
-                    expected_date: @js(now()->addDays(3)->toDateString())
-                };
+                this.orderingItem = { ...item, qty_ordered: item.suggested_qty, unit_price: '', order_date: @js($todayDate) };
                 this.orderModalOpen = true;
             },
             matchesItem(name, categoryId) {
@@ -95,9 +80,7 @@
                                                     unit: @js($oItem->unit),
                                                     ready_stock: {{ $oItem->ready_stock }},
                                                     min_stock: {{ $oItem->min_stock }},
-                                                    suggested_qty: {{ $oItem->recommendedOrderQty() }},
-                                                    unit_price: @js($oItem->default_unit_price),
-                                                    supplier: @js($oItem->supplier?->name),
+                                                    suggested_qty: {{ $oItem->suggestedOrderQty() }},
                                                     actionUrl: @js(route('items.restock-orders.store', $oItem))
                                                 })"
                                                 class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer"

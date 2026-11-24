@@ -21,7 +21,7 @@ class Category extends Model
      */
     public function items(): HasMany
     {
-        return $this->hasMany(Item::class)->whereNull('archived_at');
+        return $this->hasMany(Item::class);
     }
 
     /**
