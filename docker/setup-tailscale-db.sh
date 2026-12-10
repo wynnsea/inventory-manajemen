@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# Batasi akses web (inventory-web) dan MySQL (inventory-db) HANYA lewat Tailscale.
-# Jalankan di VPS, dari root folder project:  sudo bash docker/setup-tailscale.sh
+# Buka akses MySQL (inventory-db) HANYA lewat Tailscale untuk server production.
+# Web (inventory-web) tetap publik di IP VPS untuk client dan tidak disentuh script ini.
+# Jalankan di VPS, dari root folder project:  sudo bash docker/setup-tailscale-db.sh
 #
 # Yang dilakukan (idempotent, aman dijalankan ulang):
-#   1. Cek IP Tailscale, port, dan docker-compose.yml tidak publish ke 0.0.0.0.
+#   1. Cek IP Tailscale, port 3306, dan port db di compose hanya bind ke IP Tailscale.
 #   2. Backup docker-compose.yml.
 #   3. systemd override: docker.service start setelah tailscaled + tunggu IP 100.x muncul.
 #   4. Generate PROD_DB_USERNAME / PROD_DB_PASSWORD di .env (jika belum ada).
-#   5. Recreate inventory-db lalu inventory-web, masing-masing dengan konfirmasi.
-#      Volume tidak disentuh, inventory-app tidak di-restart.
+#   5. Recreate HANYA inventory-db dengan konfirmasi (volume tidak disentuh).
 #   6. Buat user MySQL '<user>'@'100.%' dengan akses ke database aplikasi saja.
 #   7. Verifikasi: ss, koneksi DB via IP Tailscale, aplikasi tetap jalan.
 
@@ -19,7 +19,6 @@ TS_IP="100.93.214.19"
 DB_PORT_HOST="3306"
 DB_CONTAINER="inventory-db"
 APP_CONTAINER="inventory-app"
-WEB_CONTAINER="inventory-web"
 ENV_FILE=".env"
 COMPOSE_FILE="docker-compose.yml"
 OVERRIDE_DIR="/etc/systemd/system/docker.service.d"
@@ -27,7 +26,6 @@ OVERRIDE_FILE="${OVERRIDE_DIR}/10-after-tailscale.conf"
 
 info() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 ok() { printf '\033[1;32m    OK\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m    LEWATI\033[0m %s\n' "$*"; }
 fail() { printf '\033[1;31m    GAGAL\033[0m %s\n' "$*" >&2; exit 1; }
 
 env_get() {
@@ -93,7 +91,7 @@ assert_listeners() {
     fi
 }
 
-[[ $EUID -eq 0 ]] || fail "Jalankan dengan sudo: sudo bash docker/setup-tailscale.sh"
+[[ $EUID -eq 0 ]] || fail "Jalankan dengan sudo: sudo bash docker/setup-tailscale-db.sh"
 [[ -f "$COMPOSE_FILE" && -f "$ENV_FILE" ]] || fail "Jalankan dari root folder project (butuh $COMPOSE_FILE dan $ENV_FILE)."
 
 TS_IP_RE="${TS_IP//./\\.}"
@@ -107,13 +105,10 @@ ip -4 addr show dev tailscale0 2>/dev/null | grep -q "inet ${TS_IP}/" \
 ok "tailscale0 punya IP ${TS_IP}"
 
 assert_compose_binds db "${TS_IP_RE}"
-assert_compose_binds web "127\.0\.0\.1|${TS_IP_RE}"
 
-for port in "$DB_PORT_HOST" "$APP_PORT"; do
-    other_listeners="$(ss -Htlnp "sport = :${port}" | grep -v 'docker-proxy' || true)"
-    [[ -z "$other_listeners" ]] || fail "Port ${port} sudah dipakai proses lain: ${other_listeners}"
-done
-ok "Port ${DB_PORT_HOST} dan ${APP_PORT} tidak dipakai proses lain"
+other_listeners="$(ss -Htlnp "sport = :${DB_PORT_HOST}" | grep -v 'docker-proxy' || true)"
+[[ -z "$other_listeners" ]] || fail "Port ${DB_PORT_HOST} sudah dipakai proses lain: ${other_listeners}"
+ok "Port ${DB_PORT_HOST} tidak dipakai proses lain"
 
 DB_DATABASE="$(env_get DB_DATABASE)"; DB_DATABASE="${DB_DATABASE:-inventory_monitor}"
 DB_ROOT_PASSWORD="$(env_get DB_ROOT_PASSWORD)"
@@ -130,8 +125,8 @@ ok "Disalin ke ${backup}"
 info "3. systemd: docker.service start setelah tailscaled"
 mkdir -p "$OVERRIDE_DIR"
 cat > "$OVERRIDE_FILE" <<EOF
-# Dibuat oleh docker/setup-tailscale.sh (inventory-monitor).
-# inventory-db dan inventory-web bind ke ${TS_IP}; Docker harus start setelah Tailscale punya IP itu.
+# Dibuat oleh docker/setup-tailscale-db.sh (inventory-monitor).
+# inventory-db bind ke ${TS_IP}; Docker harus start setelah Tailscale punya IP itu.
 [Unit]
 After=tailscaled.service
 Wants=tailscaled.service
@@ -163,7 +158,7 @@ fi
 [[ "$PROD_DB_PASSWORD" != *"'"* && "$PROD_DB_PASSWORD" != *'\'* ]] || fail "PROD_DB_PASSWORD tidak boleh mengandung ' atau \\"
 
 # --------------------------------------------------------------------------- 5
-info "5a. Recreate container ${DB_CONTAINER} (volume mysql_data tetap)"
+info "5. Recreate container ${DB_CONTAINER} (hanya db, volume mysql_data tetap)"
 confirm "Lanjut recreate ${DB_CONTAINER}? Aplikasi kehilangan koneksi DB beberapa detik." \
     || fail "Dibatalkan oleh user. Langkah 1-4 sudah diterapkan, aman dijalankan ulang."
 
@@ -177,16 +172,6 @@ done
 [[ "$status" == "healthy" ]] || fail "${DB_CONTAINER} tidak healthy (status: ${status}). Cek: docker logs ${DB_CONTAINER}"
 ok "${DB_CONTAINER} healthy"
 
-info "5b. Recreate container ${WEB_CONTAINER} (port ${APP_PORT} pindah dari publik ke Tailscale)"
-echo "    PERHATIAN: setelah ini web TIDAK bisa diakses lagi lewat IP publik VPS."
-web_recreated=false
-if confirm "Lanjut recreate ${WEB_CONTAINER}?"; then
-    docker compose up -d --no-deps web
-    web_recreated=true
-    ok "${WEB_CONTAINER} di-recreate"
-else
-    warn "${WEB_CONTAINER} tidak di-recreate; web masih memakai port publik lama."
-fi
 
 # --------------------------------------------------------------------------- 6
 info "6. User MySQL '${PROD_DB_USERNAME}'@'100.%' untuk database \`${DB_DATABASE}\`"
@@ -206,9 +191,6 @@ ok "User siap"
 info "7. Verifikasi"
 
 assert_listeners "$DB_PORT_HOST" "${TS_IP_RE}"
-if [[ "$web_recreated" == true ]]; then
-    assert_listeners "$APP_PORT" "127\.0\.0\.1|${TS_IP_RE}"
-fi
 
 echo "    Tes login ${PROD_DB_USERNAME} via ${TS_IP}:${DB_PORT_HOST} dari host VPS:"
 db_image="$(docker inspect -f '{{.Config.Image}}' "$DB_CONTAINER")"
@@ -224,18 +206,13 @@ docker exec "$APP_CONTAINER" php artisan migrate:status --no-ansi >/dev/null \
     || fail "${APP_CONTAINER} tidak bisa query database."
 ok "${APP_CONTAINER} masih terkoneksi ke database"
 
-web_urls=("http://127.0.0.1:${APP_PORT}/")
-[[ "$web_recreated" == true ]] && web_urls+=("http://${TS_IP}:${APP_PORT}/")
-for url in "${web_urls[@]}"; do
-    http_code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || echo 000)"
-    [[ "$http_code" =~ ^(2|3)[0-9][0-9]$ ]] || fail "Web ${url} membalas HTTP ${http_code}"
-    ok "Web ${url} membalas HTTP ${http_code}"
-done
+web_url="http://127.0.0.1:${APP_PORT}/"
+http_code="$(curl -s -o /dev/null -w '%{http_code}' "$web_url" || echo 000)"
+[[ "$http_code" =~ ^(2|3)[0-9][0-9]$ ]] || fail "Web ${web_url} membalas HTTP ${http_code}"
+ok "Web ${web_url} membalas HTTP ${http_code} (web publik tidak diubah)"
 
 info "Selesai."
 cat <<EOF
-    Web (dari perangkat di tailnet): http://${TS_IP}:${APP_PORT}
-
     Isi .env server production:
     DB_CONNECTION=mysql
     DB_HOST=${TS_IP}

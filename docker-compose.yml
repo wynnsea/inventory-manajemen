@@ -5,11 +5,8 @@ services:
       target: web
     container_name: inventory-web
     restart: unless-stopped
-    # Web hanya bisa diakses lewat Tailscale (dan 127.0.0.1 untuk reverse proxy /
-    # tunnel di VPS ini). Jangan pakai port tanpa IP: Docker mem-bypass UFW.
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:80"
-      - "100.93.214.19:${APP_PORT:-8080}:80"
+      - "${APP_PORT:-8080}:80"
     depends_on:
       - app
 
