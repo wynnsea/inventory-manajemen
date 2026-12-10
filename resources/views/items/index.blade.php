@@ -3,7 +3,7 @@
     $user = auth()->user();
     $isAdmin = $user->isAdmin();
     $todayDate = now()->toDateString();
-    $selectClass = 'mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 focus:outline-none rounded-lg shadow-2xs px-3 py-2 text-sm';
+    $selectClass = 'mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none rounded-xl shadow-2xs px-3.5 py-2.5 text-sm';
 @endphp
 
 <x-app-layout title="Data Barang">
@@ -36,10 +36,10 @@
         }"
         class="space-y-5"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">{{ $items->count() }} barang</span>
+                    <span class="px-3 py-1 rounded-full bg-canvas text-slate-700 text-xs font-bold">{{ $items->count() }} barang</span>
                     <x-category-filter :categories="$categories" />
                 </div>
 
@@ -47,7 +47,7 @@
                     <button
                         type="button"
                         @click="createModalOpen = true"
-                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-2xs transition cursor-pointer"
                     >
                         <x-icon name="plus" class="w-4 h-4" />
                         <span>Tambah Barang Baru</span>
@@ -57,7 +57,7 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50/60 text-xs font-medium text-slate-400">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">Barang</th>
                             <th scope="col" class="px-4 py-3 font-medium">Stok</th>
@@ -75,7 +75,7 @@
                             @endphp
                             <tr
                                 x-show="matchesItem(@js($item->name . ' ' . $categoryName), @js($item->category_id ?? ''))"
-                                class="block md:table-row p-4 md:p-0 hover:bg-slate-50/60 transition space-y-2 md:space-y-0"
+                                class="block md:table-row p-4 md:p-0 hover:bg-canvas/50 transition space-y-2 md:space-y-0"
                             >
                                 <td class="block md:table-cell md:px-5 md:py-3.5 align-middle">
                                     <div class="font-semibold text-slate-900">{{ $item->name }}</div>
@@ -118,7 +118,7 @@
                                                         suggested_qty: {{ $item->suggestedOrderQty() }},
                                                         actionUrl: @js(route('items.restock-orders.store', $item))
                                                     })"
-                                                    class="me-1 px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                                                    class="me-1 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-canvas text-slate-700 text-xs font-semibold transition cursor-pointer"
                                                 >
                                                     Order
                                                 </button>
@@ -129,7 +129,7 @@
                                                 @method('PATCH')
                                                 <button
                                                     type="submit"
-                                                    class="block p-1.5 rounded-full transition cursor-pointer {{ $item->needs_manual_order ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100' }}"
+                                                    class="w-8 h-8 inline-flex items-center justify-center rounded-full transition cursor-pointer {{ $item->needs_manual_order ? 'text-amber-600 bg-amber-50 hover:bg-amber-100' : 'text-slate-400 hover:text-ink hover:bg-canvas' }}"
                                                     title="{{ $item->needs_manual_order ? 'Cabut tanda Harus Diorder' : 'Tandai Harus Diorder' }}"
                                                     aria-label="{{ $item->needs_manual_order ? 'Cabut tanda Harus Diorder' : 'Tandai Harus Diorder' }}"
                                                 >
@@ -148,7 +148,7 @@
                                                     needs_manual_order: @js($item->needs_manual_order),
                                                     actionUrl: @js(route('items.update', $item))
                                                 })"
-                                                class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-ink hover:bg-canvas transition cursor-pointer"
                                                 title="Edit Barang"
                                                 aria-label="Edit Barang"
                                             >
@@ -158,7 +158,7 @@
                                             <button
                                                 type="button"
                                                 @click="openDeleteModal({ name: @js($item->name), actionUrl: @js(route('items.destroy', $item)) })"
-                                                class="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                                 title="Hapus Barang"
                                                 aria-label="Hapus Barang"
                                             >
@@ -183,17 +183,17 @@
             <div
                 x-show="createModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="createModalOpen = false"
             >
                 <div
                     @click.outside="createModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl max-h-[92vh] overflow-y-auto"
+                    class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float max-h-[92vh] overflow-y-auto"
                 >
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-slate-900">Tambah Barang Baru</h2>
-                        <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+                        <h2 class="text-base font-bold text-ink">Tambah Barang Baru</h2>
+                        <button type="button" @click="createModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition" aria-label="Tutup">
                             <x-icon name="x" class="w-5 h-5" />
                         </button>
                     </div>
@@ -231,7 +231,7 @@
                         </div>
 
                         <label class="inline-flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" name="needs_manual_order" value="1" class="rounded border-slate-300 text-blue-600 focus:ring-blue-600">
+                            <input type="checkbox" name="needs_manual_order" value="1" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                             <span class="text-xs font-medium text-slate-700">Tandai langsung sebagai "Harus Diorder"</span>
                         </label>
 
@@ -247,20 +247,20 @@
             <div
                 x-show="editModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="editModalOpen = false"
             >
                 <div
                     @click.outside="editModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl max-h-[92vh] overflow-y-auto"
+                    class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float max-h-[92vh] overflow-y-auto"
                 >
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-semibold text-slate-900">Edit Detail Barang</h2>
+                            <h2 class="text-base font-bold text-ink">Edit Detail Barang</h2>
                             <p class="text-xs text-slate-500" x-text="editingItem.name"></p>
                         </div>
-                        <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+                        <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition" aria-label="Tutup">
                             <x-icon name="x" class="w-5 h-5" />
                         </button>
                     </div>
@@ -299,7 +299,7 @@
                         </div>
 
                         <label class="inline-flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" name="needs_manual_order" value="1" :checked="editingItem.needs_manual_order" class="rounded border-slate-300 text-blue-600 focus:ring-blue-600">
+                            <input type="checkbox" name="needs_manual_order" value="1" :checked="editingItem.needs_manual_order" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
                             <span class="text-xs font-medium text-slate-700">Tandai sebagai "Harus Diorder"</span>
                         </label>
 
@@ -315,20 +315,20 @@
             <div
                 x-show="deleteModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="deleteModalOpen = false"
             >
                 <div
                     @click.outside="deleteModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-sm bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl p-6"
+                    class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl shadow-float p-6"
                 >
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
                             <x-icon name="warning" class="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 class="text-base font-semibold text-slate-900">Hapus Barang?</h3>
+                            <h3 class="text-base font-bold text-ink">Hapus Barang?</h3>
                             <p class="text-xs text-slate-500 mt-0.5">
                                 <strong class="text-slate-800" x-text="deletingItem.name"></strong> beserta riwayat ordernya akan dihapus permanen.
                             </p>

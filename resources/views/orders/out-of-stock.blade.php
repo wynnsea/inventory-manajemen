@@ -22,7 +22,7 @@
             }
         }"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5">
                 <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-semibold">
                     {{ $items->count() }} stok habis
@@ -32,7 +32,7 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50/60 text-xs font-medium text-slate-400">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">Barang</th>
                             <th scope="col" class="px-4 py-3 font-medium">Status Order</th>
@@ -83,7 +83,7 @@
                                                     suggested_qty: {{ $oItem->suggestedOrderQty() }},
                                                     actionUrl: @js(route('items.restock-orders.store', $oItem))
                                                 })"
-                                                class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer"
+                                                class="px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition cursor-pointer"
                                             >
                                                 Buat Order
                                             </button>

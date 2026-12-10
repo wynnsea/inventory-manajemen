@@ -1,50 +1,39 @@
-@props(['href', 'label', 'value', 'caption', 'dot', 'icon' => null])
+@props(['href', 'label', 'value', 'caption', 'dot', 'highlight' => false])
 
 @php
-    $theme = match ($dot) {
-        'bg-emerald-500' => [
-            'card' => 'bg-gradient-to-r from-emerald-50/90 via-teal-50/50 to-slate-50/80 border-emerald-100/90 hover:border-emerald-200',
-            'icon_text' => 'text-emerald-600',
-            'default_icon' => 'box',
-        ],
-        'bg-rose-500' => [
-            'card' => 'bg-gradient-to-r from-rose-50/90 via-pink-50/50 to-slate-50/80 border-rose-100/90 hover:border-rose-200',
-            'icon_text' => 'text-rose-600',
-            'default_icon' => 'warning',
-        ],
-        'bg-amber-500' => [
-            'card' => 'bg-gradient-to-r from-amber-50/90 via-orange-50/40 to-slate-50/80 border-amber-100/90 hover:border-amber-200',
-            'icon_text' => 'text-amber-600',
-            'default_icon' => 'cart',
-        ],
-        'bg-indigo-500' => [
-            'card' => 'bg-gradient-to-r from-indigo-50/90 via-blue-50/50 to-slate-50/80 border-indigo-100/90 hover:border-indigo-200',
-            'icon_text' => 'text-indigo-600',
-            'default_icon' => 'truck',
-        ],
-        default => [
-            'card' => 'bg-white border-slate-200/80 hover:border-slate-300',
-            'icon_text' => 'text-blue-600',
-            'default_icon' => 'grid',
-        ],
+    $pill = match ($dot) {
+        'bg-emerald-500' => 'bg-emerald-100 text-emerald-700',
+        'bg-rose-500' => 'bg-rose-100 text-rose-700',
+        'bg-amber-500' => 'bg-amber-100 text-amber-700',
+        'bg-indigo-500' => 'bg-brand-100 text-brand-700',
+        default => 'bg-slate-100 text-slate-600',
     };
-    $resolvedIcon = $icon ?? $theme['default_icon'];
 @endphp
 
 <a
     href="{{ $href }}"
-    {{ $attributes->class(['group flex items-center gap-3.5 p-4 sm:px-5 sm:py-4 rounded-2xl border shadow-2xs hover:shadow-sm transition-all duration-150', $theme['card']]) }}
+    {{ $attributes->class([
+        'group flex flex-col justify-between gap-4 sm:gap-5 p-4 sm:p-5 rounded-3xl transition-all duration-150 hover:-translate-y-0.5',
+        'bg-brand-600 text-white shadow-lg shadow-brand-600/30' => $highlight,
+        'bg-white text-ink shadow-card' => ! $highlight,
+    ]) }}
 >
-    <div class="relative w-11 h-11 rounded-full bg-white shadow-xs ring-1 ring-slate-900/5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-        <x-icon :name="$resolvedIcon" class="w-5 h-5 {{ $theme['icon_text'] }}" />
-        <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white {{ $dot }}"></span>
+    <div class="flex items-start justify-between gap-3">
+        <span @class(['text-sm font-semibold', 'text-white/85' => $highlight, 'text-slate-600' => ! $highlight])>{{ $label }}</span>
+        <span @class([
+            'w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors',
+            'bg-white text-brand-600' => $highlight,
+            'bg-canvas text-slate-500 group-hover:bg-brand-600 group-hover:text-white' => ! $highlight,
+        ])>
+            <x-icon name="arrow-up-right" class="w-4 h-4" />
+        </span>
     </div>
 
-    <div class="min-w-0 flex-1">
-        <div class="text-xs font-medium text-slate-500 truncate">{{ $label }}</div>
-        <div class="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span class="text-2xl font-bold tracking-tight text-slate-900">{{ $value }}</span>
-            <span class="text-xs text-slate-500 truncate">{{ $caption }}</span>
+    <div>
+        <div class="text-3xl font-bold tracking-tight">{{ $value }}</div>
+        <div @class(['mt-2 inline-flex max-w-full items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold', 'bg-white/15 text-white' => $highlight, $pill => ! $highlight])>
+            <span @class(['w-1.5 h-1.5 rounded-full shrink-0', 'bg-white' => $highlight, $dot => ! $highlight])></span>
+            <span class="truncate">{{ $caption }}</span>
         </div>
     </div>
 </a>

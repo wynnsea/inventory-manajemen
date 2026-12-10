@@ -31,6 +31,7 @@ class DashboardController extends Controller
                 'active_orders_value' => (int) RestockOrder::ordered()->sum(DB::raw('qty_ordered * unit_price')),
             ],
             'stockFlow' => $this->stockFlow(),
+            'stockHealth' => $this->stockHealth(),
             'priorityItems' => ($isAdmin ? Item::needsRestock() : Item::outOfStock())
                 ->with('category')
                 ->orderBy('ready_stock')
@@ -44,6 +45,20 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get(),
         ]);
+    }
+
+    /**
+     * Split every item into one stock condition: safe (above minimum), low (at or below minimum) or empty.
+     *
+     * @return array{safe: int, low: int, empty: int}
+     */
+    private function stockHealth(): array
+    {
+        return [
+            'safe' => Item::whereColumn('ready_stock', '>', 'min_stock')->where('ready_stock', '>', 0)->count(),
+            'low' => Item::whereColumn('ready_stock', '<=', 'min_stock')->where('ready_stock', '>', 0)->count(),
+            'empty' => Item::outOfStock()->count(),
+        ];
     }
 
     /**

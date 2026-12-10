@@ -17,8 +17,8 @@
                         <button
                             type="button"
                             @click="email = @js($demoEmail); password = 'password'"
-                            :class="email === @js($demoEmail) ? 'border-slate-900 bg-slate-50 text-slate-900' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'"
-                            class="px-3 py-2 rounded-lg border text-xs font-medium transition cursor-pointer"
+                            :class="email === @js($demoEmail) ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-canvas'"
+                            class="px-3 py-2 rounded-full border text-xs font-semibold transition cursor-pointer"
                             title="{{ $demoEmail }}"
                         >
                             {{ $demoLabel }}
@@ -71,7 +71,7 @@
                     <input
                         id="remember_me"
                         type="checkbox"
-                        class="rounded border-slate-300 text-slate-900 shadow-xs focus:ring-slate-900"
+                        class="rounded border-slate-300 text-brand-600 shadow-xs focus:ring-brand-500"
                         name="remember"
                     >
                     <span class="ms-2 text-xs font-medium text-slate-600">{{ __('Ingat saya di perangkat ini') }}</span>
@@ -79,7 +79,7 @@
             </div>
 
             <div class="pt-1">
-                <x-primary-button class="w-full py-2.5 text-sm">
+                <x-primary-button class="w-full py-3 text-sm">
                     {{ __('Masuk ke Dashboard') }}
                 </x-primary-button>
             </div>

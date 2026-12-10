@@ -35,16 +35,16 @@
         }"
         class="space-y-5"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             @if ($isAdmin)
                 <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                    <span class="px-3 py-1 rounded-full bg-canvas text-slate-700 text-xs font-bold">
                         {{ $categories->count() }} kategori
                     </span>
                     <button
                         type="button"
                         @click="createCategoryModalOpen = true"
-                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer"
                     >
                         <x-icon name="plus" class="w-4 h-4" />
                         <span>Tambah Kategori Baru</span>
@@ -54,7 +54,7 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50 text-xs font-medium text-slate-500">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-4 py-2.5 font-medium">Kategori</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Barang</th>
@@ -91,7 +91,7 @@
                                     <div class="flex items-center md:justify-end gap-1">
                                         <a
                                             href="{{ route('items.index', ['category' => $cat->id]) }}"
-                                            class="me-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition"
+                                            class="me-1 px-4 py-2 rounded-full border border-slate-200 bg-white hover:bg-canvas text-slate-700 text-xs font-semibold transition"
                                         >
                                             Lihat Barang
                                         </a>
@@ -106,7 +106,7 @@
                                                     description: @js($cat->description ?? ''),
                                                     actionUrl: @js(route('categories.update', $cat))
                                                 })"
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-ink hover:bg-canvas transition cursor-pointer"
                                                 title="Edit Kategori"
                                                 aria-label="Edit Kategori"
                                             >
@@ -122,7 +122,7 @@
                                                     items_count: {{ $cat->items_count }},
                                                     actionUrl: @js(route('categories.destroy', $cat))
                                                 })"
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                                                 title="Hapus Kategori"
                                                 aria-label="Hapus Kategori"
                                             >
@@ -149,20 +149,20 @@
             <div
                 x-show="createCategoryModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="createCategoryModalOpen = false"
             >
                 <div
                     @click.outside="createCategoryModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+                    class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden"
                 >
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-semibold text-slate-900">Tambah Master Kategori</h2>
+                            <h2 class="text-base font-bold text-ink">Tambah Master Kategori</h2>
                             <p class="text-xs text-slate-500">Buat kategori baru untuk pengelompokan inventaris hotel.</p>
                         </div>
-                        <button type="button" @click="createCategoryModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                        <button type="button" @click="createCategoryModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition">
                             <x-icon name="x" class="w-5 h-5" />
                         </button>
                     </div>
@@ -197,20 +197,20 @@
             <div
                 x-show="editCategoryModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="editCategoryModalOpen = false"
             >
                 <div
                     @click.outside="editCategoryModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+                    class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden"
                 >
                     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-semibold text-slate-900">Edit Master Kategori</h2>
+                            <h2 class="text-base font-bold text-ink">Edit Master Kategori</h2>
                             <p class="text-xs text-slate-500" x-text="editingCategory.name"></p>
                         </div>
-                        <button type="button" @click="editCategoryModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                        <button type="button" @click="editCategoryModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition">
                             <x-icon name="x" class="w-5 h-5" />
                         </button>
                     </div>
@@ -246,20 +246,20 @@
             <div
                 x-show="deleteCategoryModalOpen"
                 x-cloak
-                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+                class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
                 @keydown.escape.window="deleteCategoryModalOpen = false"
             >
                 <div
                     @click.outside="deleteCategoryModalOpen = false"
                     x-transition
-                    class="w-full sm:max-w-sm bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden p-6"
+                    class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden p-6"
                 >
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
                             <x-icon name="warning" class="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 class="text-base font-semibold text-slate-900">Hapus Kategori?</h3>
+                            <h3 class="text-base font-bold text-ink">Hapus Kategori?</h3>
                             <p class="text-xs text-slate-500 mt-0.5">
                                 Kategori <strong class="text-slate-800" x-text="deletingCategory.name"></strong> akan dihapus (barang di dalamnya tetap aman).
                             </p>

@@ -8,7 +8,27 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-brand-50: #f0efff;
+    --color-brand-100: #e3e1ff;
+    --color-brand-200: #c9c5ff;
+    --color-brand-300: #a7a0ff;
+    --color-brand-400: #8277ff;
+    --color-brand-500: #6155ff;
+    --color-brand-600: #4a3aff;
+    --color-brand-700: #3c2de0;
+    --color-brand-800: #3226b3;
+    --color-brand-900: #2b238c;
+    --color-brand-950: #19154f;
+
+    --color-canvas: #eef1f6;
+    --color-ink: #26262b;
+
+    --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.03), 0 8px 24px -18px rgb(16 24 40 / 0.18);
+    --shadow-float: 0 24px 60px -24px rgb(16 24 40 / 0.35);
 }
+
+@custom-variant sidebar-collapsed (&:where([data-sidebar='collapsed'] *));
 
 [x-cloak] {
     display: none !important;

@@ -22,14 +22,14 @@
             }
         }"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100">
                 <x-category-filter :categories="$categories" />
             </div>
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50 text-xs font-medium text-slate-500">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-4 py-2.5 font-medium">Barang</th>
                             <th scope="col" class="px-4 py-2.5 font-medium">Stok</th>
@@ -75,7 +75,7 @@
                                             ready_stock: {{ $item->ready_stock }},
                                             actionUrl: @js(route('items.stock-in.store', $item))
                                         })"
-                                        class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition cursor-pointer"
+                                        class="px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition cursor-pointer"
                                     >
                                         Tambah Stok
                                     </button>
@@ -96,20 +96,20 @@
         <div
             x-show="stockInModalOpen"
             x-cloak
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
             @keydown.escape.window="stockInModalOpen = false"
         >
             <div
                 @click.outside="stockInModalOpen = false"
                 x-transition
-                class="w-full sm:max-w-sm bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+                class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden"
             >
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <h2 class="text-base font-semibold text-slate-900">Tambah Stok</h2>
+                        <h2 class="text-base font-bold text-ink">Tambah Stok</h2>
                         <p class="text-xs text-slate-500" x-text="addingItem.name"></p>
                     </div>
-                    <button type="button" @click="stockInModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+                    <button type="button" @click="stockInModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition" aria-label="Tutup">
                         <x-icon name="x" class="w-5 h-5" />
                     </button>
                 </div>

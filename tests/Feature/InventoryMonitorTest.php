@@ -106,6 +106,19 @@ describe('Dashboard', function () {
             ->assertSee('Rp 250.000');
     });
 
+    test('splits every item into one stock condition for the donut chart', function () {
+        Item::factory()->create(['ready_stock' => 20, 'min_stock' => 5]);
+        Item::factory()->create(['ready_stock' => 5, 'min_stock' => 5]);
+        Item::factory()->create(['ready_stock' => 2, 'min_stock' => 5]);
+        Item::factory()->create(['ready_stock' => 0, 'min_stock' => 5]);
+        Item::factory()->create(['ready_stock' => 0, 'min_stock' => 0]);
+
+        $this->actingAs(User::factory()->management()->create())->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('stockHealth', ['safe' => 1, 'low' => 2, 'empty' => 2])
+            ->assertSee('Kondisi Stok');
+    });
+
     test('shows the items to order to admin and only out of stock items to management', function () {
         $lowItem = Item::factory()->lowStock()->create(['name' => 'Barang Menipis']);
         $emptyItem = Item::factory()->outOfStock()->create(['name' => 'Barang Kosong']);

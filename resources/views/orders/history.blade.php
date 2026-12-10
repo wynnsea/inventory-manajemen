@@ -1,40 +1,34 @@
 @php
-    $filterClass = 'w-full sm:w-44 px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:border-blue-500 focus:outline-none';
+    $filterClass = 'w-full sm:w-48 px-4 py-2 text-sm bg-white border border-slate-200 rounded-full shadow-2xs text-slate-700 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none cursor-pointer';
 @endphp
 
 <x-app-layout title="Riwayat Order">
-    <div class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="bg-white p-4 sm:px-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
-                    <x-icon name="bag" class="w-5 h-5" />
+    <div class="space-y-5">
+        @php
+            $summaryCards = [
+                ['label' => 'Jumlah Order', 'value' => $totals['orders'], 'unit' => 'order', 'band' => 'bg-[#8fa8ff]', 'icon' => 'bag'],
+                ['label' => 'Total Barang Diorder', 'value' => $totals['quantity'], 'unit' => 'unit', 'band' => 'bg-[#f6a974]', 'icon' => 'box'],
+                ['label' => 'Total Harga Keseluruhan', 'value' => \App\Models\RestockOrder::formatRupiah($totals['amount']), 'unit' => null, 'band' => 'bg-[#7fe0a6]', 'icon' => 'chart'],
+            ];
+        @endphp
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            @foreach ($summaryCards as $card)
+                <div class="rounded-3xl bg-white shadow-card overflow-hidden">
+                    <div class="px-5 py-3 flex items-center justify-between gap-2 text-sm font-semibold text-ink {{ $card['band'] }}">
+                        <span class="truncate">{{ $card['label'] }}</span>
+                        <x-icon :name="$card['icon']" class="w-4 h-4 text-ink/60" />
+                    </div>
+                    <div class="px-5 py-4 flex items-baseline gap-2">
+                        <span class="text-3xl font-bold tracking-tight text-ink">{{ $card['value'] }}</span>
+                        @if ($card['unit'])
+                            <span class="text-sm font-medium text-slate-400">{{ $card['unit'] }}</span>
+                        @endif
+                    </div>
                 </div>
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Jumlah Order</div>
-                    <div class="mt-0.5 text-2xl font-bold text-slate-900">{{ $totals['orders'] }}</div>
-                </div>
-            </div>
-            <div class="bg-white p-4 sm:px-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                    <x-icon name="box" class="w-5 h-5" />
-                </div>
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Total Barang Diorder</div>
-                    <div class="mt-0.5 text-2xl font-bold text-slate-900">{{ $totals['quantity'] }} <span class="text-sm font-normal text-slate-500">unit</span></div>
-                </div>
-            </div>
-            <div class="bg-white p-4 sm:px-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
-                    <x-icon name="chart" class="w-5 h-5" />
-                </div>
-                <div>
-                    <div class="text-xs font-medium text-slate-500">Total Harga Keseluruhan</div>
-                    <div class="mt-0.5 text-2xl font-bold text-slate-900">{{ \App\Models\RestockOrder::formatRupiah($totals['amount']) }}</div>
-                </div>
-            </div>
+            @endforeach
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <form method="GET" action="{{ route('orders.history') }}" class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row flex-wrap gap-2">
                 <select name="status" aria-label="Filter status order" onchange="this.form.submit()" class="{{ $filterClass }}">
                     <option value="">Semua Status</option>
@@ -45,13 +39,13 @@
                 <input type="month" name="month" value="{{ $selectedMonth }}" aria-label="Filter bulan order" onchange="this.form.submit()" class="{{ $filterClass }}">
 
                 @if ($selectedStatus || $selectedMonth)
-                    <a href="{{ route('orders.history') }}" class="self-center text-xs font-medium text-blue-600 hover:text-blue-700">Hapus filter</a>
+                    <a href="{{ route('orders.history') }}" class="self-center text-xs font-medium text-brand-600 hover:text-brand-700">Hapus filter</a>
                 @endif
             </form>
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50/60 text-xs font-medium text-slate-400">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">Tanggal Order</th>
                             <th scope="col" class="px-4 py-3 font-medium">Barang</th>
@@ -96,8 +90,8 @@
                                         <x-status-badge variant="ready">Diterima</x-status-badge>
                                         <div class="mt-1 text-xs text-slate-500">{{ $order->received_at?->translatedFormat('d M Y, H:i') }}</div>
                                         @if ($order->receipt_photo_path)
-                                            <a href="{{ route('restock-orders.receipt-photo', $order) }}" target="_blank" rel="noopener" class="mt-1.5 inline-flex items-center gap-2 text-xs font-medium text-blue-600 hover:text-blue-700">
-                                                <img src="{{ route('restock-orders.receipt-photo', $order) }}" alt="Foto bukti {{ $order->item->name }}" loading="lazy" class="h-10 w-14 rounded border border-slate-200 object-cover">
+                                            <a href="{{ route('restock-orders.receipt-photo', $order) }}" target="_blank" rel="noopener" class="mt-1.5 inline-flex items-center gap-2 text-xs font-medium text-brand-600 hover:text-brand-700">
+                                                <img src="{{ route('restock-orders.receipt-photo', $order) }}" alt="Foto bukti {{ $order->item->name }}" loading="lazy" class="h-10 w-14 rounded-lg object-cover ring-1 ring-slate-200">
                                                 Lihat foto
                                             </a>
                                         @else

@@ -6,105 +6,91 @@
     $totalIn = $days->sum('in');
     $totalOut = $days->sum('out');
     $lastIndex = $days->count() - 1;
+    $gridSteps = [1, 0.75, 0.5, 0.25, 0];
 @endphp
 
-<section class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 sm:p-6 h-full flex flex-col justify-between" style="--series-in: #2a78d6; --series-out: #eb6834;">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3">
-            <h2 class="text-base font-bold text-slate-900">Stok Masuk &amp; Keluar</h2>
-            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
-                7 hari terakhir
-            </span>
+<section {{ $attributes->class(['bg-white rounded-3xl shadow-card p-5 sm:p-6 flex flex-col']) }}>
+    <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h2 class="text-lg font-bold text-ink">Stok Masuk &amp; Keluar</h2>
+            <span class="text-xs text-slate-400">7 hari terakhir</span>
         </div>
 
-        <div class="flex items-center gap-4 text-xs text-slate-600" aria-hidden="true">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50/70">
-                <span class="w-2 h-2 rounded-full" style="background: var(--series-in)"></span>
-                Masuk <span class="text-sm font-bold text-slate-900">{{ $totalIn }}</span>
-            </span>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50/70">
-                <span class="w-2 h-2 rounded-full" style="background: var(--series-out)"></span>
-                Keluar <span class="text-sm font-bold text-slate-900">{{ $totalOut }}</span>
-            </span>
-            <svg class="hidden sm:block w-8 h-5 text-slate-300" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 10h7l3-7 4 14 3-9 2 2h15" />
-            </svg>
-        </div>
+        <a
+            href="{{ route('items.index') }}"
+            class="w-10 h-10 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shrink-0 transition"
+            title="Lihat Data Barang"
+            aria-label="Lihat Data Barang"
+        >
+            <x-icon name="arrow-up-right" class="w-4 h-4" />
+        </a>
     </div>
 
-    <div class="mt-6 flex gap-3" aria-hidden="true">
-        <div class="relative h-44 w-7 shrink-0 text-right text-[11px] font-medium leading-none text-slate-400">
-            <span class="absolute right-0 top-0 -translate-y-1/2">{{ $axisMax }}</span>
-            <span class="absolute right-0 top-1/2 -translate-y-1/2">{{ $axisMax / 2 }}</span>
-            <span class="absolute right-0 bottom-0 translate-y-1/2">0</span>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs" aria-hidden="true">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+            Masuk {{ $totalIn }}
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-canvas text-slate-600 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-brand-200"></span>
+            Keluar {{ $totalOut }}
+        </span>
+    </div>
+
+    <div class="mt-auto pt-6 flex gap-3 h-64" aria-hidden="true">
+        <div class="relative w-6 shrink-0 text-right text-[11px] font-medium leading-none text-slate-400 mb-7">
+            @foreach ($gridSteps as $step)
+                <span class="absolute right-0 -translate-y-1/2" style="top: {{ (1 - $step) * 100 }}%">{{ round($axisMax * $step) }}</span>
+            @endforeach
         </div>
 
-        <div class="flex-1 min-w-0">
-            <div class="relative h-44">
-                <!-- Dashed Reference Grid Lines ("healthy" Chart Aesthetic) -->
-                <div class="absolute inset-x-0 top-0 border-t border-dashed border-rose-200/80 flex items-center">
-                    <span class="-mt-2.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-semibold shadow-2xs">max</span>
-                </div>
-                <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-slate-200/80"></div>
-                <div class="absolute inset-x-0 bottom-0 border-t border-slate-200"></div>
+        <div class="flex-1 min-w-0 flex flex-col">
+            <div class="relative flex-1">
+                @foreach ($gridSteps as $step)
+                    <div class="absolute inset-x-0 border-t {{ $step === 0 ? 'border-slate-200' : 'border-dashed border-slate-100' }}" style="top: {{ (1 - $step) * 100 }}%"></div>
+                @endforeach
 
-                <div class="relative h-full flex gap-1.5 sm:gap-2.5 pt-3">
+                @if ($totalIn + $totalOut === 0)
+                    <div class="absolute inset-0 z-10 flex items-center justify-center">
+                        <span class="px-4 py-2 rounded-full bg-white/90 ring-1 ring-slate-100 shadow-card text-xs font-medium text-slate-500">
+                            Belum ada stok masuk atau keluar dalam 7 hari terakhir
+                        </span>
+                    </div>
+                @endif
+
+                <div class="relative h-full flex gap-2 sm:gap-3">
                     @foreach ($days as $index => $day)
-                        @php
-                            $dayTotal = $day['in'] + $day['out'];
-                            $isToday = $day['date']->isToday();
-                        @endphp
                         <div
                             x-data="{ hovered: false }"
                             @mouseenter="hovered = true"
                             @mouseleave="hovered = false"
-                            class="relative flex-1 h-full flex flex-col items-center justify-end group"
+                            class="relative flex-1 h-full flex items-end justify-center gap-1"
                         >
-                            @if ($dayTotal > 0)
-                                <span
-                                    @class([
-                                        'mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-transform group-hover:-translate-y-0.5',
-                                        'bg-blue-600 text-white shadow-xs' => $isToday,
-                                        'bg-slate-100 text-slate-700 ring-1 ring-slate-200/80' => ! $isToday,
-                                    ])
-                                >
-                                    {{ $day['in'] > 0 ? '+' . $day['in'] : '' }}{{ $day['in'] > 0 && $day['out'] > 0 ? '/' : '' }}{{ $day['out'] > 0 ? '-' . $day['out'] : '' }}
-                                </span>
-                            @endif
-
-                            <div
-                                @class([
-                                    'flex items-end justify-center gap-1 h-full w-full max-w-[54px] px-1.5 pt-2 rounded-2xl transition-colors',
-                                    'bg-blue-50/60' => $isToday,
-                                    'bg-slate-50/70 group-hover:bg-slate-100/80' => ! $isToday,
-                                ])
-                            >
-                                @foreach (['in' => 'var(--series-in)', 'out' => 'var(--series-out)'] as $series => $color)
-                                    <div
-                                        class="flex-1 max-w-[20px] rounded-t-xl transition-all duration-200"
-                                        style="background: {{ $color }}; height: {{ $day[$series] > 0 ? max(6, round($day[$series] / $axisMax * 100, 1)) . '%' : '3px' }}; opacity: {{ $day[$series] > 0 ? '1' : '0.2' }};"
-                                    ></div>
-                                @endforeach
-                            </div>
+                            @foreach (['in' => 'bg-brand-600', 'out' => 'bg-brand-200'] as $series => $color)
+                                <div
+                                    class="flex-1 max-w-6 rounded-t-lg transition-all duration-200 {{ $color }}"
+                                    style="height: {{ $day[$series] > 0 ? max(4, round($day[$series] / $axisMax * 100, 1)) . '%' : '3px' }}; opacity: {{ $day[$series] > 0 ? '1' : '0.35' }};"
+                                ></div>
+                            @endforeach
 
                             <div
                                 x-show="hovered"
                                 x-cloak
                                 @class([
-                                    'pointer-events-none absolute bottom-full mb-1.5 z-10 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg',
+                                    'pointer-events-none absolute bottom-full mb-2 z-10 whitespace-nowrap rounded-xl bg-ink px-3 py-2 text-[11px] text-white shadow-lg',
                                     'left-0' => $index === 0,
                                     'right-0' => $index === $lastIndex,
                                     'left-1/2 -translate-x-1/2' => $index !== 0 && $index !== $lastIndex,
                                 ])
                             >
-                                <div class="font-semibold text-slate-900">{{ $day['date']->translatedFormat('l, d M') }}</div>
-                                <div class="mt-1 flex items-center gap-1.5 text-slate-600">
-                                    <span class="w-2 h-2 rounded-full" style="background: var(--series-in)"></span>
-                                    Masuk <span class="font-semibold text-slate-900">{{ $day['in'] }}</span>
+                                <div class="font-bold">{{ $day['date']->translatedFormat('l, d M') }}</div>
+                                <div class="mt-1 flex items-center gap-1.5 text-white/80">
+                                    <span class="w-2 h-2 rounded-full bg-brand-400"></span>
+                                    Masuk <span class="font-bold text-white">{{ $day['in'] }}</span>
                                 </div>
-                                <div class="flex items-center gap-1.5 text-slate-600">
-                                    <span class="w-2 h-2 rounded-full" style="background: var(--series-out)"></span>
-                                    Keluar <span class="font-semibold text-slate-900">{{ $day['out'] }}</span>
+                                <div class="flex items-center gap-1.5 text-white/80">
+                                    <span class="w-2 h-2 rounded-full bg-brand-200"></span>
+                                    Keluar <span class="font-bold text-white">{{ $day['out'] }}</span>
                                 </div>
                             </div>
                         </div>
@@ -112,14 +98,14 @@
                 </div>
             </div>
 
-            <div class="mt-2.5 flex gap-1.5 sm:gap-2.5">
+            <div class="h-7 pt-2.5 flex gap-2 sm:gap-3">
                 @foreach ($days as $day)
                     <div @class([
-                        'flex-1 text-center text-xs',
-                        'font-bold text-blue-600' => $day['date']->isToday(),
+                        'flex-1 text-center text-[11px] uppercase tracking-wide',
+                        'font-bold text-brand-600' => $day['date']->isToday(),
                         'font-medium text-slate-400' => ! $day['date']->isToday(),
                     ])>
-                        {{ $day['date']->isToday() ? 'Hari ini' : $day['date']->translatedFormat('D j') }}
+                        {{ $day['date']->isToday() ? 'Hari ini' : $day['date']->translatedFormat('j M') }}
                     </div>
                 @endforeach
             </div>

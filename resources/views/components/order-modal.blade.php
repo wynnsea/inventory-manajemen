@@ -7,17 +7,22 @@
     <div
         x-show="orderModalOpen"
         x-cloak
-        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+        class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
         @keydown.escape.window="orderModalOpen = false"
     >
         <div
             @click.outside="orderModalOpen = false"
             x-transition
-            class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl max-h-[92vh] overflow-y-auto"
+            class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float max-h-[92vh] overflow-y-auto"
         >
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h2 class="text-base font-semibold text-slate-900">Buat Order Barang</h2>
-                <button type="button" @click="orderModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer" aria-label="Tutup">
+            <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <x-icon name="cart" class="w-5 h-5" />
+                    </span>
+                    <h2 class="text-base font-bold text-ink">Buat Order Barang</h2>
+                </div>
+                <button type="button" @click="orderModalOpen = false" class="text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg p-1.5 cursor-pointer transition" aria-label="Tutup">
                     <x-icon name="x" class="w-5 h-5" />
                 </button>
             </div>
@@ -25,7 +30,7 @@
             <form method="POST" :action="orderingItem.actionUrl" class="p-6 space-y-4">
                 @csrf
 
-                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-brand-50 to-white border border-brand-100 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="text-xs text-slate-500">Nama Barang</div>
                         <div class="text-sm font-semibold text-slate-900" x-text="orderingItem.name"></div>
@@ -55,16 +60,14 @@
                     <x-text-input id="order_date" name="order_date" type="date" class="mt-1 block w-full" x-model="orderingItem.order_date" required />
                 </div>
 
-                <div class="px-3.5 py-3 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between text-sm">
-                    <span class="text-slate-600">Total harga</span>
-                    <span class="font-semibold text-slate-900" x-text="'Rp ' + new Intl.NumberFormat('id-ID').format((Number(orderingItem.qty_ordered) || 0) * (Number(orderingItem.unit_price) || 0))"></span>
+                <div class="px-4 py-3 rounded-2xl bg-brand-600 text-white flex items-center justify-between text-sm">
+                    <span class="text-white/70">Total harga</span>
+                    <span class="font-bold" x-text="'Rp ' + new Intl.NumberFormat('id-ID').format((Number(orderingItem.qty_ordered) || 0) * (Number(orderingItem.unit_price) || 0))"></span>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                     <x-secondary-button @click="orderModalOpen = false">Batal</x-secondary-button>
-                    <button type="submit" class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer">
-                        Buat Order
-                    </button>
+                    <x-primary-button>Buat Order</x-primary-button>
                 </div>
             </form>
         </div>

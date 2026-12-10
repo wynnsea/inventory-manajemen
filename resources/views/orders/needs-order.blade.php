@@ -18,7 +18,7 @@
             }
         }"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center gap-2.5">
                 <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">{{ $items->count() }} perlu diorder</span>
                 <x-category-filter :categories="$categories" />
@@ -26,7 +26,7 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50/60 text-xs font-medium text-slate-400">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-5 py-3 font-medium">Barang</th>
                             <th scope="col" class="px-4 py-3 font-medium">Stok</th>
@@ -41,7 +41,7 @@
                             @endphp
                             <tr
                                 x-show="matchesItem(@js($item->name . ' ' . $categoryName), @js($item->category_id ?? ''))"
-                                class="block md:table-row p-4 md:p-0 hover:bg-slate-50/60 transition space-y-2 md:space-y-0"
+                                class="block md:table-row p-4 md:p-0 hover:bg-canvas/50 transition space-y-2 md:space-y-0"
                             >
                                 <td class="block md:table-cell md:px-5 md:py-3.5 align-middle">
                                     <div class="font-semibold text-slate-900">{{ $item->name }}</div>
@@ -75,7 +75,7 @@
                                             suggested_qty: {{ $item->suggestedOrderQty() }},
                                             actionUrl: @js(route('items.restock-orders.store', $item))
                                         })"
-                                        class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+                                        class="px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer"
                                     >
                                         Buat Order
                                     </button>

@@ -12,6 +12,8 @@ class AppLayout extends Component
      */
     public function __construct(
         public string $title = 'Dashboard',
+        public ?string $heading = null,
+        public ?string $subheading = null,
     ) {}
 
     /**

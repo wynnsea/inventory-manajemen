@@ -33,7 +33,7 @@
         }"
         class="space-y-5"
     >
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="bg-white rounded-3xl shadow-card overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <h2 class="text-base font-bold text-slate-900">Daftar Akun</h2>
@@ -45,7 +45,7 @@
                 <button
                     type="button"
                     @click="createUserModalOpen = true"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer"
                 >
                     <x-icon name="user-plus" class="w-4 h-4" />
                     <span>Tambah Akun User</span>
@@ -54,7 +54,7 @@
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-left">
-                    <thead class="hidden md:table-header-group bg-slate-50 text-xs font-medium text-slate-500">
+                    <thead class="hidden md:table-header-group bg-canvas/70 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <tr>
                             <th scope="col" class="px-4 py-2.5">Nama Pengguna</th>
                             <th scope="col" class="px-4 py-3.5">Email Login</th>
@@ -93,13 +93,13 @@
 
                                 <td class="block md:table-cell md:px-4 md:py-3 align-middle whitespace-nowrap">
                                     @if ($u->isAdmin())
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700">
                                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                             Admin
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
                                             Manajemen
                                         </span>
                                     @endif
@@ -116,7 +116,7 @@
                                                 role: @js($u->role),
                                                 actionUrl: @js(route('users.update', $u))
                                             })"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200/80 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                            class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-canvas transition cursor-pointer"
                                         >
                                             <x-icon name="edit" class="w-3.5 h-3.5" />
                                             <span>Edit</span>
@@ -131,7 +131,7 @@
                                                     email: @js($u->email),
                                                     actionUrl: @js(route('users.destroy', $u))
                                                 })"
-                                                class="p-1.5 rounded-lg bg-white border border-slate-200/80 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition cursor-pointer"
                                                 title="Hapus Akun"
                                             >
                                                 <x-icon name="trash" class="w-4 h-4" />
@@ -150,20 +150,20 @@
         <div
             x-show="createUserModalOpen"
             x-cloak
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
             @keydown.escape.window="createUserModalOpen = false"
         >
             <div
                 @click.outside="createUserModalOpen = false"
                 x-transition
-                class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+                class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden"
             >
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-medium text-slate-900">Tambah Akun User Baru</h2>
                         <p class="text-xs text-slate-500">Buat akun untuk petugas shift Admin atau Manajemen.</p>
                     </div>
-                    <button type="button" @click="createUserModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <button type="button" @click="createUserModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition">
                         <x-icon name="x" class="w-5 h-5" />
                     </button>
                 </div>
@@ -186,7 +186,7 @@
                             <select
                                 id="create_user_role"
                                 name="role"
-                                class="mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 focus:outline-none rounded-lg shadow-2xs px-3 py-2 text-sm"
+                                class="mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none rounded-xl shadow-2xs px-3.5 py-2.5 text-sm"
                             >
                                 <option value="admin">Admin (Full Editor)</option>
                                 <option value="management">Manajemen (Read-Only)</option>
@@ -210,20 +210,20 @@
         <div
             x-show="editUserModalOpen"
             x-cloak
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
             @keydown.escape.window="editUserModalOpen = false"
         >
             <div
                 @click.outside="editUserModalOpen = false"
                 x-transition
-                class="w-full sm:max-w-md bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+                class="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden"
             >
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-medium text-slate-900">Edit Akun User</h2>
                         <p class="text-xs text-slate-500" x-text="editingUser.email"></p>
                     </div>
-                    <button type="button" @click="editUserModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <button type="button" @click="editUserModalOpen = false" class="text-slate-400 hover:text-ink hover:bg-canvas rounded-lg p-1.5 cursor-pointer transition">
                         <x-icon name="x" class="w-5 h-5" />
                     </button>
                 </div>
@@ -248,7 +248,7 @@
                                 id="edit_user_role"
                                 name="role"
                                 x-model="editingUser.role"
-                                class="mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/10 focus:outline-none rounded-lg shadow-2xs px-3 py-2 text-sm"
+                                class="mt-1 block w-full border border-slate-200 bg-white text-slate-900 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 focus:outline-none rounded-xl shadow-2xs px-3.5 py-2.5 text-sm"
                             >
                                 <option value="admin">Admin (Full Editor)</option>
                                 <option value="management">Manajemen (Read-Only)</option>
@@ -272,16 +272,16 @@
         <div
             x-show="deleteUserModalOpen"
             x-cloak
-            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50"
+            class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/40 backdrop-blur-sm"
             @keydown.escape.window="deleteUserModalOpen = false"
         >
             <div
                 @click.outside="deleteUserModalOpen = false"
                 x-transition
-                class="w-full sm:max-w-sm bg-white rounded-t-xl sm:rounded-xl border border-slate-200 shadow-xl overflow-hidden p-6"
+                class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl shadow-float overflow-hidden p-6"
             >
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-600 shrink-0">
                         <x-icon name="warning" class="w-5 h-5" />
                     </div>
                     <div>
