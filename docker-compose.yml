@@ -5,8 +5,11 @@ services:
       target: web
     container_name: inventory-web
     restart: unless-stopped
+    # Web hanya bisa diakses lewat Tailscale (dan 127.0.0.1 untuk reverse proxy /
+    # tunnel di VPS ini). Jangan pakai port tanpa IP: Docker mem-bypass UFW.
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+      - "100.93.214.19:${APP_PORT:-8080}:80"
     depends_on:
       - app
 
@@ -36,6 +39,10 @@ services:
       MYSQL_USER: ${DB_USERNAME:-inventory_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Isi DB_ROOT_PASSWORD di file .env}
+    # Publish HANYA ke IP Tailscale VPS. Jangan pakai 0.0.0.0 atau "3306:3306"
+    # tanpa IP: Docker mem-bypass UFW sehingga port akan terbuka ke internet.
+    ports:
+      - "100.93.214.19:3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
