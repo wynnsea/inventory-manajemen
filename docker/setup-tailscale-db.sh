@@ -95,7 +95,7 @@ assert_listeners() {
 [[ -f "$COMPOSE_FILE" && -f "$ENV_FILE" ]] || fail "Jalankan dari root folder project (butuh $COMPOSE_FILE dan $ENV_FILE)."
 
 TS_IP_RE="${TS_IP//./\\.}"
-APP_PORT="$(env_get APP_PORT)"; APP_PORT="${APP_PORT:-8080}"
+APP_PORT="$(env_get APP_PORT)"; APP_PORT="${APP_PORT:-8050}"
 
 # --------------------------------------------------------------------------- 1
 info "1. Pemeriksaan awal"

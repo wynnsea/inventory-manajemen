@@ -6,7 +6,7 @@ services:
     container_name: inventory-web
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_PORT:-8050}:80"
     depends_on:
       - app
 
